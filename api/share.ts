@@ -1,6 +1,19 @@
-import { list } from '@vercel/blob';
-
 export const config = { runtime: 'edge' };
+
+/**
+ * Where a public blob lives, without asking.
+ *
+ * The `@vercel/blob` SDK cannot run here — it imports `undici` and
+ * `node:stream`, which the Edge runtime refuses to bundle — and its `list()`
+ * was only ever being used to look up two pathnames this function already
+ * knows. Public blob URLs are deterministic: the store id is the fourth
+ * underscore-delimited segment of the read-write token, exactly as the SDK's
+ * own `constructBlobUrl` builds it.
+ */
+function publicBlobUrl(token: string, pathname: string): string {
+  const storeId = token.split('_')[3] ?? '';
+  return `https://${storeId}.public.blob.vercel-storage.com/${pathname}`;
+}
 
 interface Meta {
   name: string;
@@ -44,29 +57,26 @@ export default async function handler(req: Request): Promise<Response> {
   const id = (url.searchParams.get('id') ?? '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
   const origin = url.origin;
 
-  if (!id || !process.env.BLOB_READ_WRITE_TOKEN) return notFound(origin);
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!id || !token) return notFound(origin);
 
-  let imageUrl: string | undefined;
-  let metaUrl: string | undefined;
+  const imageUrl = publicBlobUrl(token, `identities/${id}.png`);
+  const metaUrl = publicBlobUrl(token, `identities/${id}.json`);
 
+  // The card has to exist before we promise X an og:image for it.
   try {
-    const { blobs } = await list({ prefix: `identities/${id}.`, limit: 10 });
-    imageUrl = blobs.find((b) => b.pathname.endsWith('.png'))?.url;
-    metaUrl = blobs.find((b) => b.pathname.endsWith('.json'))?.url;
+    const head = await fetch(imageUrl, { method: 'HEAD' });
+    if (!head.ok) return notFound(origin);
   } catch {
     return notFound(origin);
   }
 
-  if (!imageUrl) return notFound(origin);
-
   let meta = EMPTY;
-  if (metaUrl) {
-    try {
-      const res = await fetch(metaUrl, { cf: { cacheTtl: 60 } } as RequestInit);
-      if (res.ok) meta = { ...meta, ...(await res.json()) };
-    } catch {
-      /* metadata is a nicety; the image is the point */
-    }
+  try {
+    const res = await fetch(metaUrl);
+    if (res.ok) meta = { ...meta, ...(await res.json()) };
+  } catch {
+    /* metadata is a nicety; the image is the point */
   }
 
   const title = `${meta.name} — ${meta.title} | Hacker House Goa 2026`;

@@ -1,8 +1,42 @@
-import { put } from '@vercel/blob';
-
 export const config = { runtime: 'edge' };
 
 const MAX_BYTES = 8 * 1024 * 1024;
+
+/**
+ * Vercel Blob's REST contract, called directly.
+ *
+ * The `@vercel/blob` SDK cannot run here: it imports `undici` and `node:stream`,
+ * which the Edge runtime refuses to bundle. These are the same endpoint,
+ * headers and API version the SDK sends — see `putOptionHeaderMap` and
+ * `defaultVercelBlobApiUrl` in the package if this ever needs updating.
+ */
+const BLOB_API = 'https://vercel.com/api/blob';
+const BLOB_API_VERSION = '12';
+
+async function putBlob(
+  token: string,
+  pathname: string,
+  body: BodyInit,
+  contentType: string,
+  maxAge: number,
+): Promise<boolean> {
+  const res = await fetch(`${BLOB_API}/?pathname=${encodeURIComponent(pathname)}`, {
+    method: 'PUT',
+    headers: {
+      authorization: `Bearer ${token}`,
+      'x-api-version': BLOB_API_VERSION,
+      'x-vercel-blob-access': 'public',
+      'x-content-type': contentType,
+      // Deterministic pathnames: /s/:id has to be able to find these again.
+      // Overwrite stays off, so an id collision fails instead of clobbering
+      // somebody else's card.
+      'x-add-random-suffix': '0',
+      'x-cache-control-max-age': String(maxAge),
+    },
+    body,
+  });
+  return res.ok;
+}
 
 /**
  * Optional share-page storage.
@@ -59,21 +93,17 @@ export default async function handler(req: Request): Promise<Response> {
     createdAt: new Date().toISOString(),
   };
 
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  const MONTH = 60 * 60 * 24 * 30;
+
   try {
-    await Promise.all([
-      put(`identities/${id}.png`, image, {
-        access: 'public',
-        contentType: 'image/png',
-        addRandomSuffix: false,
-        cacheControlMaxAge: 60 * 60 * 24 * 30,
-      }),
-      put(`identities/${id}.json`, JSON.stringify(meta), {
-        access: 'public',
-        contentType: 'application/json',
-        addRandomSuffix: false,
-        cacheControlMaxAge: 60 * 60 * 24 * 30,
-      }),
+    const [imageOk, metaOk] = await Promise.all([
+      putBlob(token, `identities/${id}.png`, image, 'image/png', MONTH),
+      putBlob(token, `identities/${id}.json`, JSON.stringify(meta), 'application/json', MONTH),
     ]);
+    if (!imageOk || !metaOk) {
+      return json({ error: 'Could not create a share page' }, 502, req);
+    }
   } catch {
     return json({ error: 'Could not create a share page' }, 502, req);
   }
