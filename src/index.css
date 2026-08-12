@@ -1,0 +1,503 @@
+@import 'tailwindcss';
+
+@theme {
+  /* ---- HH Goa 2026: printed poster palette ---------------------------- */
+  --color-goa: #08713f;
+  --color-goa-deep: #005c35;
+  --color-goa-ink: #04351f;
+  --color-paper: #fff9e8;
+  --color-paper-2: #f6ecd0;
+  --color-sun: #ffd900;
+  --color-pink: #ff007a;
+  --color-ink: #111111;
+  --color-olive: #a8c94a;
+  --color-chalk: #ffffff;
+  --color-haze: #6f8a72;
+
+  /* Kept as aliases so any stray legacy class still resolves inside the
+     poster palette instead of falling back to a browser default. */
+  --color-ink-2: #08713f;
+  --color-ink-3: #005c35;
+  --color-coral: #ff007a;
+  --color-sunset: #ff007a;
+  --color-amber: #ffd900;
+  --color-lagoon: #a8c94a;
+  --color-tide: #ffd900;
+  --color-violet: #ff007a;
+
+  --font-display: 'Bodoni Moda', 'DM Serif Display', 'Cormorant Garamond', Georgia, 'Times New Roman',
+    serif;
+  --font-sans: 'IBM Plex Mono', 'Space Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-mono: 'IBM Plex Mono', 'Space Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --animate-sway: sway 6s ease-in-out infinite;
+  --animate-spin-slow: spin 26s linear infinite;
+  --animate-marquee: marquee 26s linear infinite;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  /* Keyboard focus reads as a printed pink register mark, never a blue ring. */
+  :focus-visible {
+    outline: 3px solid var(--color-pink);
+    outline-offset: 3px;
+    border-radius: 0;
+  }
+
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+
+  input,
+  button,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer components {
+  /* --------------------------------------------------------- ground + ink */
+
+  /* Screen-print grain. Deliberately near-invisible: it should read as paper
+     stock, never as a noise filter over the type. */
+  .u-noise {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .u-paper {
+    background-color: var(--color-paper);
+  }
+
+  .u-green {
+    background-color: var(--color-goa);
+    color: var(--color-paper);
+  }
+
+  /* Faint printed registration grid, used under deep green sections. */
+  .u-grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(255 249 232 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 249 232 / 0.07) 1px, transparent 1px);
+    background-size: 54px 54px;
+  }
+
+  /* -------------------------------------------------------------- pattern */
+
+  /* Repeating motif bands. Each is one tiled SVG so a divider is a single
+     element, not a row of hand-placed glyphs. */
+  .p-x-ink {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg stroke='%23111111' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M9 9l10 10M19 9L9 19'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 28px 28px;
+  }
+  .p-x-paper {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg stroke='%23FFF9E8' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M9 9l10 10M19 9L9 19'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 28px 28px;
+  }
+  .p-x-sun {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg stroke='%23FFD900' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M9 9l10 10M19 9L9 19'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 28px 28px;
+  }
+  .p-diamond-ink {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 5l7 11-7 11-7-11z' fill='none' stroke='%23111111' stroke-width='2'/%3E%3Ccircle cx='0' cy='16' r='2.5' fill='%23111111'/%3E%3Ccircle cx='32' cy='16' r='2.5' fill='%23111111'/%3E%3C/svg%3E");
+    background-size: 32px 32px;
+  }
+  .p-leaf-paper {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cg fill='none' stroke='%23FFF9E8' stroke-width='2'%3E%3Cpath d='M18 6c7 4 7 14 0 24-7-10-7-20 0-24z'/%3E%3Cpath d='M18 10v18'/%3E%3C/g%3E%3Ccircle cx='0' cy='18' r='2' fill='%23FFD900'/%3E%3Ccircle cx='36' cy='18' r='2' fill='%23FFD900'/%3E%3C/svg%3E");
+    background-size: 36px 36px;
+  }
+  .p-dot-ink {
+    background-image: radial-gradient(var(--color-ink) 1.6px, transparent 1.7px);
+    background-size: 14px 14px;
+  }
+  .p-dot-paper {
+    background-image: radial-gradient(rgb(255 249 232 / 0.55) 1.6px, transparent 1.7px);
+    background-size: 14px 14px;
+  }
+  .p-stripe-sun {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--color-sun) 0 10px,
+      var(--color-ink) 10px 20px
+    );
+  }
+
+  /* A full-bleed motif band used to change ground colour between sections. */
+  .u-rule {
+    height: 2.25rem;
+    background-repeat: repeat-x;
+    background-position: center;
+  }
+
+  /* ------------------------------------------------------------ typography */
+
+  .u-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: inherit;
+  }
+
+  .u-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.86;
+    letter-spacing: -0.015em;
+  }
+
+  /* Poster highlight: pink ink with a printed black edge. */
+  .u-holo {
+    color: var(--color-pink);
+    -webkit-text-stroke: 1.5px var(--color-ink);
+    paint-order: stroke fill;
+  }
+
+  /* --------------------------------------------------------------- panels */
+
+  .u-card {
+    background: var(--color-paper);
+    border: 3px solid var(--color-ink);
+    border-radius: 0;
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+
+  .u-card-sun {
+    background: var(--color-sun);
+  }
+  .u-card-pink {
+    background: var(--color-pink);
+    color: var(--color-chalk);
+  }
+
+  /* Printed-paper depth. Never a soft blur. */
+  .u-sh {
+    box-shadow: 5px 5px 0 var(--color-ink);
+  }
+  .u-sh-lg {
+    box-shadow: 8px 8px 0 var(--color-ink);
+  }
+  .u-sh-paper {
+    box-shadow: 6px 6px 0 var(--color-paper);
+  }
+
+  /* -------------------------------------------------------------- buttons */
+
+  .u-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3.25rem;
+    padding: 0 1.4rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    box-shadow: 5px 5px 0 var(--color-ink);
+    transition:
+      transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+      box-shadow 0.12s ease,
+      background-color 0.15s ease;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .u-btn:hover:not(:disabled) {
+    transform: translate(-3px, -3px);
+    box-shadow: 8px 8px 0 var(--color-ink);
+  }
+  .u-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--color-ink);
+  }
+  .u-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 3px 3px 0 var(--color-ink);
+  }
+
+  .u-btn-primary {
+    background: var(--color-sun);
+    color: var(--color-goa);
+  }
+  .u-btn-secondary {
+    background: var(--color-pink);
+    color: var(--color-chalk);
+  }
+  .u-btn-ghost {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  /* On deep green ground the outline has to be paper, or it disappears. */
+  .u-btn-onGreen {
+    background: transparent;
+    color: var(--color-paper);
+    border-color: var(--color-paper);
+    box-shadow: 5px 5px 0 var(--color-paper);
+  }
+  .u-btn-onGreen:hover:not(:disabled) {
+    background: var(--color-paper);
+    color: var(--color-goa);
+    box-shadow: 8px 8px 0 var(--color-paper);
+  }
+  .u-btn-onGreen:active:not(:disabled) {
+    box-shadow: 2px 2px 0 var(--color-paper);
+  }
+  .u-btn-onGreen:disabled {
+    box-shadow: 3px 3px 0 var(--color-paper);
+  }
+
+  /* --------------------------------------------------------------- fields */
+
+  .u-field {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.8rem 1rem;
+    border-radius: 0;
+    background: var(--color-paper);
+    border: 3px solid var(--color-ink);
+    color: var(--color-goa);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    box-shadow: 4px 4px 0 var(--color-ink);
+    transition:
+      box-shadow 0.12s ease,
+      background-color 0.15s ease,
+      transform 0.12s ease;
+  }
+  .u-field::placeholder {
+    color: rgb(17 17 17 / 0.38);
+    text-transform: none;
+  }
+  .u-field:hover {
+    background: var(--color-chalk);
+  }
+  .u-field:focus {
+    outline: none;
+    background: var(--color-chalk);
+    box-shadow: 4px 4px 0 var(--color-pink);
+  }
+  .u-field[aria-invalid='true'] {
+    box-shadow: 4px 4px 0 var(--color-pink);
+    border-color: var(--color-pink);
+  }
+
+  .u-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* ------------------------------------------------------------- sliders */
+
+  /* Printed slider: a cut track with a yellow block sliding in it. Styled by
+     hand because the native control is the single most SaaS-looking widget on
+     the platform. */
+  .u-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 1.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .u-range::-webkit-slider-runnable-track {
+    height: 0.85rem;
+    background: var(--color-paper);
+    border: 2px solid var(--color-ink);
+  }
+  .u-range::-moz-range-track {
+    height: 0.85rem;
+    background: var(--color-paper);
+    border: 2px solid var(--color-ink);
+  }
+  .u-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.42rem;
+    background: var(--color-sun);
+    border: 2px solid var(--color-ink);
+    border-radius: 0;
+    box-shadow: 2px 2px 0 var(--color-ink);
+  }
+  .u-range::-moz-range-thumb {
+    width: 1.4rem;
+    height: 1.4rem;
+    background: var(--color-sun);
+    border: 2px solid var(--color-ink);
+    border-radius: 0;
+    box-shadow: 2px 2px 0 var(--color-ink);
+  }
+  .u-range:active::-webkit-slider-thumb {
+    background: var(--color-pink);
+  }
+  .u-range:active::-moz-range-thumb {
+    background: var(--color-pink);
+  }
+
+  /* ---------------------------------------------------------- text areas */
+
+  .u-textarea {
+    width: 100%;
+    min-height: 13rem;
+    padding: 1rem;
+    border: 3px solid var(--color-ink);
+    border-radius: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.75;
+    resize: vertical;
+    box-shadow: 4px 4px 0 var(--color-ink);
+  }
+  .u-textarea:focus {
+    outline: none;
+    background: var(--color-chalk);
+    box-shadow: 4px 4px 0 var(--color-pink);
+  }
+
+  /* Small tactile chip: stack suggestions, vibes, metadata pills. */
+  .u-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.6rem;
+    padding: 0 0.85rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    box-shadow: 3px 3px 0 var(--color-ink);
+    cursor: pointer;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background-color 0.15s ease;
+  }
+  .u-chip:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--color-ink);
+  }
+  .u-chip:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--color-ink);
+  }
+  .u-chip-on {
+    background: var(--color-sun);
+  }
+}
+
+/* ---- Motion: short, tactile, print-like. Nothing that delays the tool. ---- */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) rotate(-1.5deg);
+  }
+  70% {
+    transform: scale(1.015) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: translate(6px, 6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.a-rise {
+  animation: riseIn 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.a-pop {
+  animation: popIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.a-stamp {
+  animation: stampIn 0.28s ease-out both;
+}
+
+/* Slight printed imperfection — applied selectively, never to everything. */
+.tilt-l {
+  transform: rotate(-1deg);
+}
+.tilt-r {
+  transform: rotate(1deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
