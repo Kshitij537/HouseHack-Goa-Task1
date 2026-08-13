@@ -4,9 +4,21 @@ export type Ctx = CanvasRenderingContext2D;
 export type Drawable = CanvasImageSource & { width: number; height: number };
 
 export const FONT_DISPLAY = "'Archivo', 'Helvetica Neue', Arial, sans-serif";
-/** The editorial serif. Carries the identity on the card; never used below
- *  ~28px, where Bodoni's hairlines start to disappear. */
-export const FONT_SERIF = "'Bodoni Moda', 'Didot', Georgia, 'Times New Roman', serif";
+/**
+ * The card's editorial serif.
+ *
+ * Deliberately not Bodoni, which the interface uses. Bodoni is a Didone: the
+ * heavier the weight, the *thinner* its horizontal strokes get, so at card
+ * sizes a T's crossbar and an E's arms render below one pixel and disappear
+ * entirely once the PNG is scaled down to a preview or a timeline. DM Serif
+ * Display keeps the same editorial voice with hairlines that survive.
+ *
+ * It ships one weight, and that weight is already heavy — so everything drawn
+ * in it asks for 400. Requesting bold would trigger synthetic emboldening,
+ * which smears the glyphs canvas-side.
+ */
+export const FONT_SERIF = "'DM Serif Display', 'Bodoni Moda', Georgia, 'Times New Roman', serif";
+export const SERIF_WEIGHT = 400;
 export const FONT_SANS = "'Space Grotesk', 'Helvetica Neue', Arial, sans-serif";
 export const FONT_MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace";
 
@@ -23,6 +35,7 @@ export function ensureFonts(): Promise<void> {
   if (fontsReady) return fontsReady;
 
   const specs = [
+    '400 100px "DM Serif Display"',
     '900 100px "Bodoni Moda"',
     '800 100px "Bodoni Moda"',
     '700 100px "Bodoni Moda"',

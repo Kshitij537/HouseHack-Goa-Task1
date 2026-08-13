@@ -11,6 +11,12 @@ interface Props {
   builderId?: string;
   /** Locked cards get the issued stamp; unlocked ones stay in draft. */
   locked?: boolean;
+  /**
+   * CSS length capping the card's height — used where the preview has to share
+   * the screen with controls, e.g. pinned to the top of a phone while the
+   * builder drags the sliders below it.
+   */
+  maxHeight?: string;
 }
 
 /**
@@ -29,8 +35,15 @@ export default function GeneratorPreview({
   title,
   builderId,
   locked,
+  maxHeight,
 }: Props) {
   const isPfp = format === 'pfp';
+
+  // Capping height means capping width, since the card's shape is fixed: a
+  // max-height alone would clip the aspect-ratio box rather than shrink it.
+  const ratio = isPfp ? 1 : 1080 / 1350;
+  const widest = isPfp ? '30rem' : '26rem';
+  const maxWidth = maxHeight ? `min(${widest}, calc(${maxHeight} * ${ratio}))` : widest;
 
   return (
     <div className="relative">
@@ -42,7 +55,7 @@ export default function GeneratorPreview({
         className={`relative mx-auto border-[3px] border-ink bg-paper shadow-[12px_12px_0_#111111] transition-opacity duration-150 ${
           rendering ? 'opacity-75' : 'opacity-100'
         }`}
-        style={{ aspectRatio: isPfp ? '1 / 1' : '1080 / 1350', maxWidth: isPfp ? '30rem' : '26rem' }}
+        style={{ aspectRatio: isPfp ? '1 / 1' : '1080 / 1350', maxWidth }}
       >
         {url ? (
           <img
@@ -50,6 +63,9 @@ export default function GeneratorPreview({
             src={url}
             alt={`${name}'s HH Goa 2026 ${isPfp ? 'profile frame' : 'builder ID card'} — ${title}`}
             className="a-pop h-full w-full object-contain"
+            // Without this the browser starts its own image drag and fires
+            // pointercancel, ending a drag-to-frame gesture a few pixels in.
+            draggable={false}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
@@ -82,6 +98,7 @@ export default function GeneratorPreview({
             src={url}
             alt=""
             aria-hidden
+            draggable={false}
             className="h-24 w-24 rounded-full border-[3px] border-ink shadow-[4px_4px_0_#111111]"
           />
           <figcaption className="u-eyebrow mt-2 text-[0.5rem] text-ink/60">ON X</figcaption>

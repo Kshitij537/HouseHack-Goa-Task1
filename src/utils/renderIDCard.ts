@@ -15,6 +15,7 @@ import {
   drawWaves,
   ensureFonts,
   FONT_SERIF,
+  SERIF_WEIGHT,
   FONT_MONO,
   FONT_SANS,
   measureTracked,
@@ -195,7 +196,7 @@ function drawHeader(ctx: Ctx, job: RenderJob, p: Palette) {
 
   drawTracked(ctx, 'HACKER HOUSE', PAD, y - 32, {
     font: FONT_SERIF,
-    weight: 800,
+    weight: SERIF_WEIGHT,
     size: 42,
     tracking: 0.5,
     color: p.ink,
@@ -315,7 +316,7 @@ function drawVerifiedStamp(ctx: Ctx, cx: number, cy: number, p: Palette) {
 
   drawTracked(ctx, 'VERIFIED', 0, -2, {
     font: FONT_SERIF,
-    weight: 800,
+    weight: SERIF_WEIGHT,
     size: 27,
     tracking: 1.5,
     color: p.accent,
@@ -342,7 +343,7 @@ function drawIdentityBlock(ctx: Ctx, job: RenderJob, p: Palette) {
     (identity.name || 'BUILDER').toUpperCase(),
     PAD,
     LAYOUT.nameBaseline,
-    { font: FONT_SERIF, weight: 800, size: 62, tracking: -0.5, color: p.ink },
+    { font: FONT_SERIF, weight: SERIF_WEIGHT, size: 62, tracking: -0.5, color: p.ink },
     maxW,
     28,
   );
@@ -399,7 +400,7 @@ function drawIdentityBlock(ctx: Ctx, job: RenderJob, p: Palette) {
  * someone types their own.
  */
 function drawTitle(ctx: Ctx, text: string, p: Palette, maxW: number) {
-  const base: TextStyle = { font: FONT_SERIF, weight: 900, size: 72, tracking: -0.5 };
+  const base: TextStyle = { font: FONT_SERIF, weight: SERIF_WEIGHT, size: 72, tracking: -0.5 };
   const MIN = 34;
 
   let size = base.size;
@@ -501,7 +502,7 @@ function drawCredentialStrip(ctx: Ctx, job: RenderJob, p: Palette) {
   });
   drawTracked(ctx, identity.builderId, x + 24, y + 72, {
     font: FONT_SERIF,
-    weight: 800,
+    weight: SERIF_WEIGHT,
     size: 38,
     tracking: 1,
     color: p.panelInk,
@@ -569,7 +570,7 @@ function drawFooter(ctx: Ctx, p: Palette) {
 
   drawTracked(ctx, '#FrameInGoa', PAD, y, {
     font: FONT_SERIF,
-    weight: 800,
+    weight: SERIF_WEIGHT,
     size: 30,
     tracking: 0.5,
     color: p.accent,

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useCallback, useId, useRef } from 'react';
 import FormatSwitcher from '../components/FormatSwitcher';
 import GeneratorPreview from '../components/GeneratorPreview';
 import PhotoAdjuster from '../components/PhotoAdjuster';
@@ -48,6 +48,55 @@ export default function Editor(props: Props) {
     onBack,
   } = props;
 
+  /* -------------------------------------------------------- drag to frame */
+
+  const pan = useRef<{ id: number; x: number; y: number; fromX: number; fromY: number; w: number; h: number } | null>(
+    null,
+  );
+
+  const startPan = useCallback(
+    (e: React.PointerEvent) => {
+      // Belt and braces with the image's draggable={false}: this also stops the
+      // text-selection drag that would otherwise fight the gesture on desktop.
+      e.preventDefault();
+      const el = e.currentTarget as HTMLElement;
+      const box = el.getBoundingClientRect();
+      el.setPointerCapture(e.pointerId);
+      pan.current = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        fromX: adjust.x,
+        fromY: adjust.y,
+        w: box.width || 1,
+        h: box.height || 1,
+      };
+    },
+    [adjust.x, adjust.y],
+  );
+
+  const movePan = useCallback(
+    (e: React.PointerEvent) => {
+      const p = pan.current;
+      if (!p || p.id !== e.pointerId) return;
+
+      // Measured from where the drag began rather than accumulated per event,
+      // so a dropped frame cannot make the photo drift away from the finger.
+      // 1.6 spans the useful range across one full swipe of the preview.
+      onAdjust({
+        ...adjust,
+        x: p.fromX + ((e.clientX - p.x) / p.w) * 1.6,
+        y: p.fromY + ((e.clientY - p.y) / p.h) * 1.6,
+      });
+    },
+    [adjust, onAdjust],
+  );
+
+  const endPan = useCallback((e: React.PointerEvent) => {
+    if (pan.current?.id === e.pointerId) pan.current = null;
+    (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+  }, []);
+
   return (
     <main className="relative z-10 min-h-[100svh] bg-goa">
       <div className="u-grid-bg absolute inset-0" aria-hidden />
@@ -75,18 +124,38 @@ export default function Editor(props: Props) {
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] lg:items-start">
           {/* ------------------------------------------------------ preview */}
-          <div className="order-1 lg:order-2 lg:sticky lg:top-8">
-            <div className="border-[3px] border-ink bg-paper p-5 shadow-[8px_8px_0_#111111]">
-              <p className="u-eyebrow mb-4 text-center text-[0.55rem] text-ink/60">LIVE PREVIEW</p>
-              <GeneratorPreview
-                url={render.url}
-                format={format}
-                rendering={render.rendering}
-                name={identity.name}
-                title={identity.title}
-                builderId={identity.builderId}
-                locked={locked}
-              />
+          {/* Pinned on phones too: the controls sit below the fold, and
+              adjusting a crop you cannot see is not adjusting anything. */}
+          <div className="order-1 sticky top-0 z-20 [--preview-cap:38svh] lg:order-2 lg:top-8 lg:[--preview-cap:200vh]">
+            <div className="-mx-5 border-b-[3px] border-ink bg-goa px-5 pt-3 pb-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
+              <div className="border-[3px] border-ink bg-paper p-3 shadow-[8px_8px_0_#111111] sm:p-5">
+                <p className="u-eyebrow mb-3 text-center text-[0.55rem] text-ink/60 sm:mb-4">
+                  LIVE PREVIEW · DRAG TO REPOSITION
+                </p>
+
+                {/* Drag anywhere on the card to reposition the photo — the
+                    sliders below do the same thing for people who would rather
+                    nudge it precisely. */}
+                <div
+                  className="touch-none select-none [cursor:grab] active:[cursor:grabbing]"
+                  onPointerDown={startPan}
+                  onPointerMove={movePan}
+                  onPointerUp={endPan}
+                  onPointerCancel={endPan}
+                >
+                  <GeneratorPreview
+                    url={render.url}
+                    format={format}
+                    rendering={render.rendering}
+                    name={identity.name}
+                    title={identity.title}
+                    builderId={identity.builderId}
+                    locked={locked}
+                    maxHeight="var(--preview-cap,200vh)"
+                  />
+                </div>
+
+              </div>
             </div>
 
             <div className="mt-5 hidden lg:block">
